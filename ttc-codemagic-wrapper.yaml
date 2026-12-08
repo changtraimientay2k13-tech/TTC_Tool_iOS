@@ -1,0 +1,23 @@
+workflows:
+  ttc-tool-ios:
+    name: TTC Tool iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.ttctool.ios
+      vars:
+        XCODE_PROJECT: TTCtool.xcodeproj
+        XCODE_SCHEME: TTCtool
+      xcode: latest
+    scripts:
+      - name: Extract project, apply signing and build IPA
+        script: |
+          unzip -o TTC_Tool_iOS_v1.zip
+          cd TTC_Tool_iOS
+          xcode-project use-profiles
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME" --configuration Release
+    artifacts:
+      - TTC_Tool_iOS/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
